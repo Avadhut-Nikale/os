@@ -1,0 +1,74 @@
+Q1
+
+#include <stdio.h>
+#include <dirent.h>
+#include <sys/stat.h>
+#include <time.h>
+
+int main()
+{
+    DIR *d = opendir(".");
+    struct dirent *e;
+    struct stat s;
+    int month;
+    char name[20];
+    printf("Enter month number (1-12): ");
+    scanf("%d", &month);
+    if (d == NULL)
+    {
+        perror("opendir");
+        return 1;
+    }
+    while ((e = readdir(d)) != NULL)
+    {
+        if (stat(e->d_name, &s) == 0)
+        {
+            struct tm *t = localtime(&s.st_ctime);
+            if (t->tm_mon + 1 == month)
+                printf("%s\n", e->d_name);
+        }
+    }
+    closedir(d);
+    return 0;
+}
+
+Q2
+
+#include <stdio.h>
+#include <unistd.h>
+#include <signal.h>
+#include <sys/wait.h>
+#include <stdlib.h>
+
+void handler(int sig)
+{
+    if (sig == SIGHUP) printf("Child received SIGHUP\n");
+    else if (sig == SIGINT) printf("Child received SIGINT\n");
+    else if (sig == SIGQUIT)
+    {
+        printf("My DADDY has Killed me!!!\n");
+        exit(0);
+    }
+}
+
+int main()
+{
+    pid_t pid = fork();
+    int i;
+    if (pid == 0)
+    {
+        signal(SIGHUP, handler);
+        signal(SIGINT, handler);
+        signal(SIGQUIT, handler);
+        while (1) pause();
+    }
+    for (i = 0; i < 9; i++)
+    {
+        sleep(3);
+        kill(pid, (i % 2 == 0) ? SIGHUP : SIGINT);
+    }
+    sleep(3);
+    kill(pid, SIGQUIT);
+    wait(NULL);
+    return 0;
+}

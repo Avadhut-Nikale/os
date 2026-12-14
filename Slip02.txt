@@ -1,0 +1,55 @@
+Q1
+
+#include <stdio.h>
+#include <sys/stat.h>
+#include <time.h>
+
+int main(int argc, char *argv[])
+{
+    struct stat s;
+    if (argc != 2)
+    {
+        printf("Usage: %s filename\n", argv[0]);
+        return 1;
+    }
+    if (stat(argv[1], &s) == -1)
+    {
+        perror("stat");
+        return 1;
+    }
+    printf("Inode Number: %lu\n", (unsigned long)s.st_ino);
+    printf("Hard Links: %lu\n", (unsigned long)s.st_nlink);
+    printf("File Size: %ld bytes\n", (long)s.st_size);
+    printf("Permissions: %o\n", s.st_mode & 0777);
+    printf("Last Access: %s", ctime(&s.st_atime));
+    printf("Last Modification: %s", ctime(&s.st_mtime));
+    printf("Last Status Change: %s", ctime(&s.st_ctime));
+    return 0;
+}
+
+Q2
+
+#include <stdio.h>
+#include <signal.h>
+#include <unistd.h>
+#include <stdlib.h>
+
+int count = 0;
+
+void handler(int sig)
+{
+    count++;
+    if (count == 1)
+        printf("\nFirst Ctrl-C received. Press Ctrl-C again to exit.\n");
+    else
+        exit(0);
+}
+
+int main()
+{
+    signal(SIGINT, handler);
+    printf("Press Ctrl-C\n");
+    while (1)
+        pause();
+    return 0;
+}

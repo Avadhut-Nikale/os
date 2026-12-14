@@ -1,0 +1,54 @@
+Q1
+
+#include <stdio.h>
+#include <dirent.h>
+#include <sys/stat.h>
+
+int main()
+{
+    DIR *d = opendir(".");
+    struct dirent *e;
+    struct stat s;
+    long n;
+    printf("Enter size in bytes: ");
+    scanf("%ld", &n);
+    if (d == NULL)
+    {
+        perror("opendir");
+        return 1;
+    }
+    while ((e = readdir(d)) != NULL)
+        if (stat(e->d_name, &s) == 0 && S_ISREG(s.st_mode) && s.st_size > n)
+            printf("%s : %ld bytes\n", e->d_name, (long)s.st_size);
+    closedir(d);
+    return 0;
+}
+
+Q2
+
+#include <stdio.h>
+#include <sys/stat.h>
+#include <time.h>
+
+int main(int argc, char *argv[])
+{
+    struct stat s;
+    if (argc != 2)
+    {
+        printf("Usage: %s filename\n", argv[0]);
+        return 1;
+    }
+    if (stat(argv[1], &s) == -1)
+    {
+        perror("stat");
+        return 1;
+    }
+    printf("Inode Number: %lu\n", (unsigned long)s.st_ino);
+    printf("Hard Links: %lu\n", (unsigned long)s.st_nlink);
+    printf("File Size: %ld bytes\n", (long)s.st_size);
+    printf("Permissions: %o\n", s.st_mode & 0777);
+    printf("Last Access: %s", ctime(&s.st_atime));
+    printf("Last Modification: %s", ctime(&s.st_mtime));
+    printf("Last Status Change: %s", ctime(&s.st_ctime));
+    return 0;
+}

@@ -1,0 +1,68 @@
+Q1
+
+#include <stdio.h>
+#include <sys/stat.h>
+#include <stdlib.h>
+
+int main(int argc, char *argv[])
+{
+    struct stat s;
+    int i;
+    for (i = 1; i < argc; i++)
+    {
+        if (stat(argv[i], &s) == -1)
+        {
+            perror(argv[i]);
+            continue;
+        }
+        printf("%s Inode: %lu ", argv[i], (unsigned long)s.st_ino);
+        if (S_ISREG(s.st_mode)) printf("Regular File\n");
+        else if (S_ISDIR(s.st_mode)) printf("Directory\n");
+        else if (S_ISCHR(s.st_mode)) printf("Character Device\n");
+        else if (S_ISBLK(s.st_mode)) printf("Block Device\n");
+        else if (S_ISFIFO(s.st_mode)) printf("FIFO\n");
+        else if (S_ISLNK(s.st_mode)) printf("Symbolic Link\n");
+        else if (S_ISSOCK(s.st_mode)) printf("Socket\n");
+    }
+    return 0;
+}
+
+Q2
+
+#include <stdio.h>
+#include <unistd.h>
+#include <sys/wait.h>
+#include <stdlib.h>
+
+int main()
+{
+    int fd[2];
+    if (pipe(fd) == -1)
+    {
+        perror("pipe");
+        return 1;
+    }
+    if (fork() == 0)
+    {
+        close(fd[0]);
+        dup2(fd[1], STDOUT_FILENO);
+        close(fd[1]);
+        execlp("ls", "ls", "-l", NULL);
+        perror("execlp");
+        exit(1);
+    }
+    if (fork() == 0)
+    {
+        close(fd[1]);
+        dup2(fd[0], STDIN_FILENO);
+        close(fd[0]);
+        execlp("wc", "wc", "-l", NULL);
+        perror("execlp");
+        exit(1);
+    }
+    close(fd[0]);
+    close(fd[1]);
+    wait(NULL);
+    wait(NULL);
+    return 0;
+}

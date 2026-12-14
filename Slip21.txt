@@ -1,0 +1,68 @@
+Q1
+
+#include <stdio.h>
+#include <dirent.h>
+
+int main()
+{
+    DIR *d = opendir(".");
+    struct dirent *entry;
+    int count = 0;
+    if (d == NULL)
+    {
+        perror("opendir");
+        return 1;
+    }
+    while ((entry = readdir(d)) != NULL)
+    {
+        if (entry->d_name[0] != '.')
+        {
+            printf("%s\n", entry->d_name);
+            count++;
+        }
+    }
+    printf("Total files: %d\n", count);
+    closedir(d);
+    return 0;
+}
+
+Q2
+
+#include <stdio.h>
+#include <sys/stat.h>
+
+int main(int argc, char *argv[])
+{
+    struct stat s;
+    char *temp;
+    long long sizes[100];
+    int i, j, n = argc - 1;
+    if (n < 1 || n > 100)
+    {
+        printf("Usage: %s file1 file2 ...\n", argv[0]);
+        return 1;
+    }
+    for (i = 0; i < n; i++)
+    {
+        if (stat(argv[i + 1], &s) == -1)
+        {
+            perror(argv[i + 1]);
+            return 1;
+        }
+        sizes[i] = s.st_size;
+    }
+    for (i = 0; i < n - 1; i++)
+        for (j = 0; j < n - i - 1; j++)
+            if (sizes[j] > sizes[j + 1])
+            {
+                long long x = sizes[j];
+                sizes[j] = sizes[j + 1];
+                sizes[j + 1] = x;
+                temp = argv[j + 1];
+                argv[j + 1] = argv[j + 2];
+                argv[j + 2] = temp;
+            }
+    for (i = 0; i < n; i++)
+        printf("%s : %lld bytes\n", argv[i + 1], sizes[i]);
+    return 0;
+}
